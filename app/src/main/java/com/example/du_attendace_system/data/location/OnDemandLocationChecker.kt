@@ -34,10 +34,10 @@ class OnDemandLocationChecker(private val context: Context) {
 
     companion object {
         const val TAG = "GeofenceVerifier"
-        const val DEFAULT_SITE_LAT = 6.4081
-        const val DEFAULT_SITE_LNG = 38.3122
-        const val DEFAULT_RADIUS_METERS = 100 // Default 100m geofence radius
-        const val MAX_ALLOWED_ACCURACY_METERS = 50.0f // Max allowed GPS accuracy = 50m
+        const val DEFAULT_SITE_LAT = 6.4312069
+        const val DEFAULT_SITE_LNG = 38.2881649
+        const val DEFAULT_RADIUS_METERS = 50 // Default 50m radius
+        const val MAX_ALLOWED_ACCURACY_METERS = 30.0f // Requirement 3: Max allowed GPS accuracy = 30m
     }
 
     private val fusedLocationClient = LocationServices.getFusedLocationProviderClient(context)
@@ -94,7 +94,7 @@ class OnDemandLocationChecker(private val context: Context) {
             )
         }
 
-        // 4. Check Mock / Fake GPS Location
+        // 4. Check Mock / Fake GPS Location (Reject mock locations)
         val isMock = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             location.isMock
         } else {
@@ -125,7 +125,7 @@ class OnDemandLocationChecker(private val context: Context) {
         val distanceMeters = results[0]
         val accuracyMeters = location.accuracy
 
-        // 6. Debug Logcat Statements (Requirement 8)
+        // 6. Debug Logcat Statements
         Log.d(
             TAG,
             "Latitude: ${location.latitude}, Longitude: ${location.longitude}, " +
@@ -133,15 +133,15 @@ class OnDemandLocationChecker(private val context: Context) {
                     "IsMock: $isMock, AllowedRadius: ${radiusMeters}m"
         )
 
-        // 7. Validate Location Accuracy (accuracy <= 50m)
+        // 7. Validate Location Accuracy (accuracy <= 30m)
         if (accuracyMeters > MAX_ALLOWED_ACCURACY_METERS) {
-            Log.d(TAG, "Geofence check failed: Accuracy (${accuracyMeters}m) exceeds 50m requirement.")
+            Log.d(TAG, "Geofence check failed: Accuracy (${accuracyMeters}m) exceeds 30m requirement.")
             return LocationCheckResult.Error(
-                message = "Location accuracy too low (${accuracyMeters.toInt()}m). Required accuracy <= 50m."
+                message = "Location accuracy too low (${accuracyMeters.toInt()}m). Required accuracy <= 30m."
             )
         }
 
-        // 8. Validate Geofence Radius (distance <= radius)
+        // 8. Validate Geofence Radius (distance <= radiusMeters)
         val isWithin = distanceMeters <= radiusMeters
         return if (isWithin) {
             LocationCheckResult.Success(
@@ -149,11 +149,11 @@ class OnDemandLocationChecker(private val context: Context) {
                 distanceMeters = distanceMeters,
                 accuracyMeters = accuracyMeters,
                 isWithinGeofence = true,
-                message = "Check-in verified: Inside classroom geofence (${distanceMeters.toInt()}m from center)."
+                message = "Check-in verified: Inside lab geofence (${distanceMeters.toInt()}m from center)."
             )
         } else {
             LocationCheckResult.Error(
-                message = "Check-in rejected: Outside classroom boundary (${distanceMeters.toInt()}m away; required <= ${radiusMeters}m)."
+                message = "Check-in rejected: Outside lab boundary (${distanceMeters.toInt()}m away; required <= ${radiusMeters}m)."
             )
         }
     }

@@ -247,12 +247,12 @@ fun CreateSessionScreen(
                     ) {
                         Column(modifier = Modifier.padding(16.dp)) {
                             Text(
-                                text = "Configured Radius: ${uiState.geofenceRadiusMeters} Meters",
+                                text = "Configured Radius: ${uiState.selectedLab.radiusMeters} Meters",
                                 style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
                                 color = MaterialTheme.colorScheme.primary
                             )
                             Text(
-                                text = "Students within ${uiState.geofenceRadiusMeters}m of the classroom center point will be verified.",
+                                text = "Students within ${uiState.selectedLab.radiusMeters}m of the classroom center point will be verified.",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -264,7 +264,7 @@ fun CreateSessionScreen(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 listOf(20, 30, 50, 75, 100).forEach { radius ->
-                                    val isSelected = uiState.geofenceRadiusMeters == radius
+                                    val isSelected = uiState.selectedLab.radiusMeters == radius
                                     Surface(
                                         modifier = Modifier
                                             .weight(1f)
@@ -296,24 +296,24 @@ fun CreateSessionScreen(
                         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface)
                     ) {
                         Column(modifier = Modifier.padding(14.dp)) {
-                            listOf(
-                                "CS_BUILDING_ZONE_ALPHA" to "CS Building Main Lab 102 (Center GPS)",
-                                "CS_HALL_B_ZONE" to "CS Hall B Lecture Auditorium (Center GPS)",
-                                "INNOVATION_LAB_ZONE" to "CS Innovation Lab (Center GPS)"
-                            ).forEach { (zoneId, label) ->
+                            uiState.availableLabs.forEach { lab ->
+                                val isSelected = uiState.selectedLab.id == lab.id
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clickable { viewModel.setGeofenceZone(zoneId) }
+                                        .clickable { viewModel.selectLab(lab) }
                                         .padding(vertical = 6.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     RadioButton(
-                                        selected = uiState.selectedGeofenceZone == zoneId,
-                                        onClick = { viewModel.setGeofenceZone(zoneId) }
+                                        selected = isSelected,
+                                        onClick = { viewModel.selectLab(lab) }
                                     )
                                     Spacer(modifier = Modifier.width(8.dp))
-                                    Text(text = label, style = MaterialTheme.typography.bodyMedium)
+                                    Text(
+                                        text = "${lab.name} (${lab.latitude}, ${lab.longitude})",
+                                        style = MaterialTheme.typography.bodyMedium
+                                    )
                                 }
                             }
                         }
