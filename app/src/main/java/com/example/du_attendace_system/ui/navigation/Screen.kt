@@ -19,5 +19,6 @@ sealed class Screen(val route: String) {
     }
     object AttendanceHistory : Screen("attendance_history")
     object AttendanceReports : Screen("attendance_reports")
+    object ExcuseRequests : Screen("excuse_requests")
     object ProfileSettings : Screen("profile_settings")
 }

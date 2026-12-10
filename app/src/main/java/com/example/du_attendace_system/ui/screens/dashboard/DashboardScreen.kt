@@ -16,6 +16,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Assessment
 import androidx.compose.material.icons.filled.Book
+import androidx.compose.material.icons.filled.Description
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PlayCircle
@@ -23,6 +24,7 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
@@ -54,6 +56,7 @@ fun DashboardScreen(
     onNavigateToSession: (String) -> Unit,
     onNavigateToHistory: () -> Unit,
     onNavigateToReports: () -> Unit,
+    onNavigateToExcuseRequests: () -> Unit,
     onNavigateToProfileSettings: () -> Unit,
     onLogout: () -> Unit,
     viewModel: DashboardViewModel = viewModel()
@@ -211,6 +214,19 @@ fun DashboardScreen(
                     Icon(Icons.Default.PlayCircle, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
                     Text("Create & Launch Session", style = MaterialTheme.typography.titleMedium)
+                }
+
+                Button(
+                    onClick = onNavigateToExcuseRequests,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(50.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.secondary)
+                ) {
+                    Icon(Icons.Default.Description, contentDescription = null)
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text("Excuse & Leave Requests", style = MaterialTheme.typography.titleMedium)
                 }
 
                 Row(

@@ -9,6 +9,7 @@ import androidx.navigation.navArgument
 import com.example.du_attendace_system.ui.screens.courses.AssignedCoursesScreen
 import com.example.du_attendace_system.ui.screens.courses.CourseDetailScreen
 import com.example.du_attendace_system.ui.screens.dashboard.DashboardScreen
+import com.example.du_attendace_system.ui.screens.excuse.ExcuseRequestsScreen
 import com.example.du_attendace_system.ui.screens.geofence.GeofenceMapScreen
 import com.example.du_attendace_system.ui.screens.history.AttendanceHistoryScreen
 import com.example.du_attendace_system.ui.screens.login.LoginScreen
@@ -64,6 +65,9 @@ fun AppNavGraph(navController: NavHostController) {
                 },
                 onNavigateToReports = {
                     navController.navigate(Screen.AttendanceReports.route)
+                },
+                onNavigateToExcuseRequests = {
+                    navController.navigate(Screen.ExcuseRequests.route)
                 },
                 onNavigateToProfileSettings = {
                     navController.navigate(Screen.ProfileSettings.route)
@@ -161,7 +165,14 @@ fun AppNavGraph(navController: NavHostController) {
             )
         }
 
-        // 10. Profile and Settings
+        // 10. Excuse & Leave Requests Management
+        composable(Screen.ExcuseRequests.route) {
+            ExcuseRequestsScreen(
+                onNavigateBack = { navController.popBackStack() }
+            )
+        }
+
+        // 11. Profile and Settings
         composable(Screen.ProfileSettings.route) {
             ProfileSettingsScreen(
                 onNavigateBack = { navController.popBackStack() },
