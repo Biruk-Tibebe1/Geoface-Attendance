@@ -1,6 +1,12 @@
 package com.example.du_attendace_system.ui.navigation
 
 sealed class Screen(val route: String) {
+    object TeacherWelcome : Screen("teacher_welcome")
+    object TeacherEmailSignUp : Screen("teacher_email_sign_up")
+    object TeacherVerify : Screen("teacher_verify")
+    object TeacherCompleteProfile : Screen("teacher_complete_profile")
+    object TeacherEmailSignIn : Screen("teacher_email_sign_in")
+
     object Login : Screen("login")
     object Register : Screen("register")
     object Dashboard : Screen("dashboard")
@@ -21,4 +27,8 @@ sealed class Screen(val route: String) {
     object AttendanceReports : Screen("attendance_reports")
     object ExcuseRequests : Screen("excuse_requests")
     object ProfileSettings : Screen("profile_settings")
+    object Messages : Screen("messages")
+    object MessageThread : Screen("message_thread/{threadId}/{studentUid}") {
+        fun createRoute(threadId: String, studentUid: String) = "message_thread/$threadId/$studentUid"
+    }
 }

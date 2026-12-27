@@ -6,35 +6,161 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.du_attendace_system.ui.screens.courses.AssignedCoursesScreen
 import com.example.du_attendace_system.ui.screens.courses.CourseDetailScreen
 import com.example.du_attendace_system.ui.screens.dashboard.DashboardScreen
 import com.example.du_attendace_system.ui.screens.excuse.ExcuseRequestsScreen
 import com.example.du_attendace_system.ui.screens.geofence.GeofenceMapScreen
 import com.example.du_attendace_system.ui.screens.history.AttendanceHistoryScreen
+import com.example.du_attendace_system.ui.screens.messages.MessagesScreen
+import com.example.du_attendace_system.ui.screens.messages.MessageThreadScreen
 import com.example.du_attendace_system.ui.screens.login.LoginScreen
 import com.example.du_attendace_system.ui.screens.profile.ProfileSettingsScreen
 import com.example.du_attendace_system.ui.screens.register.RegisterScreen
 import com.example.du_attendace_system.ui.screens.reports.AttendanceReportsScreen
 import com.example.du_attendace_system.ui.screens.session.AttendanceSessionScreen
 import com.example.du_attendace_system.ui.screens.session.CreateSessionScreen
+import com.example.du_attendace_system.ui.screens.teacherauth.SignInScreen
+import com.example.du_attendace_system.ui.screens.teacherauth.SignUpScreen
+import com.example.du_attendace_system.ui.screens.teacherauth.CompleteProfileScreen
+import com.example.du_attendace_system.ui.screens.teacherauth.TeacherVerifyScreen
+import com.example.du_attendace_system.ui.screens.teacherauth.TeacherWelcomeScreen
+import com.example.du_attendace_system.ui.viewmodel.TeacherAuthViewModel
+import com.example.du_attendace_system.ui.viewmodel.TeacherRoute
 
 @Composable
-fun AppNavGraph(navController: NavHostController) {
+fun AppNavGraph(
+    navController: NavHostController,
+    darkTheme: Boolean,
+    onDarkThemeChange: (Boolean) -> Unit
+) {
+    val teacherAuthViewModel: TeacherAuthViewModel = viewModel()
+
+    fun routeFor(route: TeacherRoute): String = when (route) {
+        TeacherRoute.WELCOME -> Screen.TeacherWelcome.route
+        TeacherRoute.VERIFY -> Screen.TeacherVerify.route
+        TeacherRoute.COMPLETE_PROFILE -> Screen.TeacherCompleteProfile.route
+        TeacherRoute.HOME -> Screen.Dashboard.route
+    }
+
+    fun navigateOnce(destination: String, popUpToRoute: String? = null, inclusive: Boolean = false) {
+        if (navController.currentDestination?.route == destination) return
+        navController.navigate(destination) {
+            launchSingleTop = true
+            if (popUpToRoute != null) {
+                popUpTo(popUpToRoute) { this.inclusive = inclusive }
+            }
+        }
+    }
+
+    fun navigateToRoute(route: TeacherRoute) {
+        val currentRoute = navController.currentDestination?.route
+        val destination = routeFor(route)
+        if (currentRoute == destination) return
+        navigateOnce(
+            destination = destination,
+            popUpToRoute = if (route == TeacherRoute.WELCOME) {
+                currentRoute
+            } else {
+                Screen.TeacherWelcome.route
+            },
+            inclusive = route == TeacherRoute.WELCOME
+        )
+    }
+
     NavHost(
         navController = navController,
-        startDestination = Screen.Login.route
+        startDestination = Screen.TeacherWelcome.route
     ) {
+        // Teacher auth: Welcome
+        composable(Screen.TeacherWelcome.route) {
+            TeacherWelcomeScreen(
+                viewModel = teacherAuthViewModel,
+                onNavigateToEmailSignUp = {
+                    navigateOnce(Screen.TeacherEmailSignUp.route)
+                },
+                onNavigateToEmailSignIn = {
+                    navigateOnce(Screen.TeacherEmailSignIn.route)
+                },
+                onRouted = { route -> navigateToRoute(route) }
+            )
+        }
+
+        // Teacher auth: Sign up
+        composable(Screen.TeacherEmailSignUp.route) {
+            SignUpScreen(
+                viewModel = teacherAuthViewModel,
+                onVerificationSent = {
+                    navigateOnce(
+                        Screen.TeacherVerify.route,
+                        Screen.TeacherWelcome.route,
+                        inclusive = true
+                    )
+                },
+                onProfileSaved = {
+                    navigateToRoute(TeacherRoute.HOME)
+                },
+                onNavigateToSignIn = {
+                    navigateOnce(
+                        Screen.TeacherEmailSignIn.route,
+                        Screen.TeacherWelcome.route
+                    )
+                }
+            )
+        }
+
+        // Teacher auth: Verify email
+        composable(Screen.TeacherVerify.route) {
+            TeacherVerifyScreen(
+                viewModel = teacherAuthViewModel,
+                onRouted = { route -> navigateToRoute(route) },
+                onUseDifferentEmail = {
+                    teacherAuthViewModel.signOut()
+                    navigateToRoute(TeacherRoute.WELCOME)
+                }
+            )
+        }
+
+        // Teacher auth: Complete profile
+        composable(Screen.TeacherCompleteProfile.route) {
+            CompleteProfileScreen(
+                viewModel = teacherAuthViewModel,
+                onProfileSaved = {
+                    navigateToRoute(TeacherRoute.HOME)
+                },
+                onSignOut = {
+                    teacherAuthViewModel.signOut()
+                    navigateToRoute(TeacherRoute.WELCOME)
+                }
+            )
+        }
+
+        // Teacher auth: Sign in
+        composable(Screen.TeacherEmailSignIn.route) {
+            SignInScreen(
+                viewModel = teacherAuthViewModel,
+                onRouted = { route -> navigateToRoute(route) },
+                onNavigateToSignUp = {
+                    navigateOnce(
+                        Screen.TeacherEmailSignUp.route,
+                        Screen.TeacherWelcome.route
+                    )
+                }
+            )
+        }
         // 1. Login Screen
         composable(Screen.Login.route) {
             LoginScreen(
                 onLoginSuccess = {
-                    navController.navigate(Screen.Dashboard.route) {
-                        popUpTo(Screen.Login.route) { inclusive = true }
-                    }
+                    navigateOnce(
+                        Screen.Dashboard.route,
+                        Screen.Login.route,
+                        inclusive = true
+                    )
                 },
                 onNavigateToRegister = {
-                    navController.navigate(Screen.Register.route)
+                    navigateOnce(Screen.Register.route)
                 }
             )
         }
@@ -42,11 +168,15 @@ fun AppNavGraph(navController: NavHostController) {
         // Registration Screen
         composable(Screen.Register.route) {
             RegisterScreen(
-                onNavigateToLogin = { navController.popBackStack() },
+                onNavigateToLogin = {
+                    navigateOnce(Screen.Login.route, Screen.Register.route, inclusive = true)
+                },
                 onRegisterSuccess = {
-                    navController.navigate(Screen.Dashboard.route) {
-                        popUpTo(Screen.Login.route) { inclusive = true }
-                    }
+                    navigateOnce(
+                        Screen.Dashboard.route,
+                        Screen.Login.route,
+                        inclusive = true
+                    )
                 }
             )
         }
@@ -57,26 +187,17 @@ fun AppNavGraph(navController: NavHostController) {
                 onNavigateToCourses = {
                     navController.navigate(Screen.MyCourses.route)
                 },
-                onNavigateToSession = { courseId ->
-                    navController.navigate(Screen.CreateSession.createRoute(courseId))
-                },
-                onNavigateToHistory = {
-                    navController.navigate(Screen.AttendanceHistory.route)
-                },
                 onNavigateToReports = {
                     navController.navigate(Screen.AttendanceReports.route)
-                },
-                onNavigateToExcuseRequests = {
-                    navController.navigate(Screen.ExcuseRequests.route)
                 },
                 onNavigateToProfileSettings = {
                     navController.navigate(Screen.ProfileSettings.route)
                 },
-                onLogout = {
-                    navController.navigate(Screen.Login.route) {
-                        popUpTo(Screen.Dashboard.route) { inclusive = true }
-                    }
-                }
+                onNavigateToMessages = {
+                    navController.navigate(Screen.Messages.route)
+                },
+                darkTheme = darkTheme,
+                onDarkThemeChange = onDarkThemeChange
             )
         }
 
@@ -172,14 +293,38 @@ fun AppNavGraph(navController: NavHostController) {
             )
         }
 
+        // Messages
+        composable(Screen.Messages.route) {
+            MessagesScreen(
+                onOpenThread = { threadId, studentUid ->
+                    navController.navigate(Screen.MessageThread.createRoute(threadId, studentUid))
+                }
+            )
+        }
+
+        composable(
+            route = Screen.MessageThread.route,
+            arguments = listOf(
+                navArgument("threadId") { type = NavType.StringType },
+                navArgument("studentUid") { type = NavType.StringType }
+            )
+        ) { backStackEntry ->
+            val threadId = backStackEntry.arguments?.getString("threadId") ?: ""
+            val studentUid = backStackEntry.arguments?.getString("studentUid") ?: ""
+            MessageThreadScreen(threadId = threadId, studentUid = studentUid)
+        }
+
         // 11. Profile and Settings
         composable(Screen.ProfileSettings.route) {
             ProfileSettingsScreen(
                 onNavigateBack = { navController.popBackStack() },
                 onLogout = {
-                    navController.navigate(Screen.Login.route) {
-                        popUpTo(Screen.Dashboard.route) { inclusive = true }
-                    }
+                    teacherAuthViewModel.signOut()
+                    navigateOnce(
+                        Screen.TeacherWelcome.route,
+                        Screen.Dashboard.route,
+                        inclusive = true
+                    )
                 }
             )
         }

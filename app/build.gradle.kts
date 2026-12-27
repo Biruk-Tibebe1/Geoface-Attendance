@@ -12,7 +12,7 @@ android {
 
     defaultConfig {
         applicationId = "com.example.du_attendace_system"
-        minSdk = 24
+        minSdk = 30
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
@@ -53,10 +53,16 @@ dependencies {
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.auth.ktx)
     implementation(libs.firebase.firestore.ktx)
+    implementation(libs.firebase.storage.ktx)
 
     // Location & QR Engine
     implementation(libs.play.services.location)
     implementation(libs.zxing.core)
+
+    // Credential Manager (Google Sign-In)
+    implementation("androidx.credentials:credentials:1.6.0")
+    implementation("androidx.credentials:credentials-play-services-auth:1.6.0")
+    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
 
     // Networking
     implementation(libs.retrofit)

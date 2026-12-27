@@ -13,3 +13,16 @@
 .externalNativeBuild
 .cxx
 local.properties
+.gradle/
+**/build/
+
+.kotlin/
+
+
+.idea/
+*.iml
+
+local.properties
+
+.DS_Store
+Thumbs.db

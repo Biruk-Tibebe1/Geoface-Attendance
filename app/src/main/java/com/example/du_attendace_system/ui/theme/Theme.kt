@@ -38,7 +38,7 @@ private val DarkColorScheme = darkColorScheme(
     primary = DU_Green_Dark_Primary,
     onPrimary = DU_Green_OnContainer,
     primaryContainer = DU_Green_Dark_Container,
-    onPrimaryContainer = DU_Green_Container,
+    onPrimaryContainer = DU_Green_Dark_OnContainer,
 
     secondary = DU_Gold_Dark_Secondary,
     onSecondary = DU_Gold_OnContainer,

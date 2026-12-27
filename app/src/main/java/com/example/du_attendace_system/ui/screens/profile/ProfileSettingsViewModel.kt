@@ -2,7 +2,6 @@ package com.example.du_attendace_system.ui.screens.profile
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.du_attendace_system.data.api.NetworkConfig
 import com.example.du_attendace_system.data.auth.UserSessionManager
 import com.example.du_attendace_system.data.model.InstructorUser
 import com.example.du_attendace_system.data.model.NetworkResult
@@ -15,8 +14,6 @@ import kotlinx.coroutines.launch
 
 data class ProfileUiState(
     val instructor: InstructorUser = UserSessionManager.getOrFallbackInstructor(),
-    val currentBaseUrl: String = NetworkConfig.baseUrl,
-    val isNotificationsEnabled: Boolean = true,
     val isLoading: Boolean = false
 )
 
@@ -41,15 +38,6 @@ class ProfileSettingsViewModel(
                 _uiState.update { it.copy(isLoading = false) }
             }
         }
-    }
-
-    fun toggleNotifications(enabled: Boolean) {
-        _uiState.update { it.copy(isNotificationsEnabled = enabled) }
-    }
-
-    fun updateBaseUrl(newUrl: String) {
-        NetworkConfig.updateBaseUrl(newUrl)
-        _uiState.update { it.copy(currentBaseUrl = NetworkConfig.baseUrl) }
     }
 
     fun logout() {
