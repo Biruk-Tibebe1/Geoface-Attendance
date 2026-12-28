@@ -4,6 +4,10 @@ plugins {
     alias(libs.plugins.google.services)
 }
 
+val releaseRestBaseUrl = providers.gradleProperty("geofaceApiBaseUrl").orElse("").get()
+fun buildConfigString(value: String): String =
+    "\"${value.replace("\\", "\\\\").replace("\"", "\\\"")}\""
+
 android {
     namespace = "com.example.du_attendace_system"
     compileSdk {
@@ -21,7 +25,19 @@ android {
     }
 
     buildTypes {
+        debug {
+            buildConfigField(
+                "String",
+                "REST_BASE_URL",
+                buildConfigString("http://10.0.2.2:8080/api/v1/")
+            )
+        }
         release {
+            buildConfigField(
+                "String",
+                "REST_BASE_URL",
+                buildConfigString(releaseRestBaseUrl)
+            )
             optimization {
                 enable = false
             }
@@ -33,6 +49,7 @@ android {
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 

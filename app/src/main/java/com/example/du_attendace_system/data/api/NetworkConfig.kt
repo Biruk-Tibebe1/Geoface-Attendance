@@ -1,31 +1,43 @@
 package com.example.du_attendace_system.data.api
 
 import com.example.du_attendace_system.data.auth.FirebaseAuthManager
+import com.example.du_attendace_system.BuildConfig
 import kotlinx.coroutines.runBlocking
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
+import okhttp3.HttpUrl
 import java.util.concurrent.TimeUnit
 
 object NetworkConfig {
 
-    // Default host configuration for Android Emulator (10.0.2.2 connects to host localhost)
-    var baseUrl: String = "http://10.0.2.2:8080/api/v1/"
-        private set
+    @Volatile
+    private var configuredBaseUrl: HttpUrl? = RestApiConfiguration.resolveBaseUrl(
+        BuildConfig.REST_BASE_URL,
+        allowLocalEmulatorHttp = BuildConfig.DEBUG
+    )
+
+    val baseUrl: String
+        get() = configuredBaseUrl?.toString().orEmpty()
 
     var authToken: String? = null
 
-    fun updateBaseUrl(newUrl: String) {
-        val formattedUrl = if (newUrl.endsWith("/")) newUrl else "$newUrl/"
-        if (baseUrl != formattedUrl) {
-            baseUrl = formattedUrl
-            synchronized(this) {
+    fun updateBaseUrl(newUrl: String): Boolean {
+        val validatedUrl = RestApiConfiguration.resolveBaseUrl(
+            newUrl,
+            allowLocalEmulatorHttp = BuildConfig.DEBUG
+        ) ?: return false
+
+        synchronized(this) {
+            if (configuredBaseUrl != validatedUrl) {
+                configuredBaseUrl = validatedUrl
                 retrofit = null
                 apiServiceInstance = null
             }
         }
+        return true
     }
 
     @Volatile
@@ -86,15 +98,17 @@ object NetworkConfig {
             .build()
     }
 
-    fun getApiService(): ApiService {
+    fun getApiService(): ApiService? {
         return apiServiceInstance ?: synchronized(this) {
-            apiServiceInstance ?: buildRetrofit().create(ApiService::class.java).also {
-                apiServiceInstance = it
+            apiServiceInstance ?: configuredBaseUrl?.let { url ->
+                buildRetrofit(url).create(ApiService::class.java).also {
+                    apiServiceInstance = it
+                }
             }
         }
     }
 
-    private fun buildRetrofit(): Retrofit {
+    private fun buildRetrofit(baseUrl: HttpUrl): Retrofit {
         val newRetrofit = Retrofit.Builder()
             .baseUrl(baseUrl)
             .client(getOkHttpClient())
