@@ -222,7 +222,7 @@ class TeacherAuthViewModel(
                         return@launch
                     }
                     if (profile == null) onVerified(TeacherRoute.COMPLETE_PROFILE)
-                    else if (!profile.approved) onVerified(TeacherRoute.HOME)
+                    else if (!profile.approved) onVerified(TeacherRoute.WELCOME)
                     else onVerified(TeacherRoute.HOME)
                 } else onNotYet()
             } catch (error: Throwable) {
@@ -245,6 +245,7 @@ class TeacherAuthViewModel(
             }
             val profile = repository.getTeacherProfile(user.uid).getOrElse { null }
             if (profile == null) onRouted(TeacherRoute.COMPLETE_PROFILE)
+            else if (!profile.approved) onRouted(TeacherRoute.WELCOME)
             else onRouted(TeacherRoute.HOME)
         }
     }

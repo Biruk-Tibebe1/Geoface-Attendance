@@ -92,7 +92,8 @@ class TeacherAuthRepository {
             "role" to "teacher",
             "college" to profile.college,
             "department" to profile.department,
-            "employeeId" to profile.employeeId
+            "employeeId" to profile.employeeId,
+            "approved" to (existingProfile.getBoolean("approved") ?: false)
         )
         if (!existingProfile.exists()) data["createdAt"] = FieldValue.serverTimestamp()
         val writeOperation = if (existingProfile.exists()) "update" else "create"
