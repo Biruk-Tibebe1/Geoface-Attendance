@@ -51,6 +51,17 @@ The application is styled using **Dilla University's official emblem brand color
 1. Open project in **Android Studio**.
 2. Run `:app` on an Android Emulator or connected physical device (API 24+).
 3. **Firebase Configuration:** The app uses live config `app/google-services.json` for Firebase project `geoattend-du`.
-4. **Testing Accounts:**
-   * Email: `instructor@cs.du.edu`
-   * Password: `password123`
+4. **Backend Configuration:** Use the Firebase project declared in `app/google-services.json`. Firestore rules must authorize the `users`, `courses`, `sessions`, `attendance`, `rooms`, `excuse_requests`, and `threads` collections for the intended instructor/student roles.
+
+---
+
+## 5. Repair and Integration Status
+
+- Restored `MainActivity`, Compose startup, navigation, Android resources, launcher assets, theme resources, and application string resources.
+- Restored `AuthRepository`, `TeacherAuthViewModel`, `TeacherRoute`, and `TeacherAuthError`.
+- Authentication uses Firebase Authentication and Firestore. Department approval is read from `users/{uid}.approved`.
+- Attendance history and reports are scoped to the authenticated instructor.
+- Excuse request loading and status updates use real Firestore results and no longer return sample success data.
+- Geofence room parameters can be persisted to the existing `rooms` collection; room-specific session creation still depends on Firestore rules and the shared student-app contract.
+- PDF export is implemented. CSV export writes a shareable file under the app external-files directory.
+- The REST API remains optional. When no documented REST backend is configured, Firebase-backed screens remain the authoritative implementation.

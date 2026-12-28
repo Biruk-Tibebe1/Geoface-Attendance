@@ -75,30 +75,38 @@ class ExcuseRequestsViewModel(
 
     fun approveRequest(requestId: String) {
         viewModelScope.launch {
-            excuseRepository.updateRequestStatus(requestId, "APPROVED")
-            _uiState.update { state ->
-                val updated = state.requests.map { req ->
-                    if (req.id == requestId) req.copy(status = "APPROVED") else req
+            when (val result = excuseRepository.updateRequestStatus(requestId, "APPROVED")) {
+                is NetworkResult.Success -> _uiState.update { state ->
+                    val updated = state.requests.map { req ->
+                        if (req.id == requestId) req.copy(status = "APPROVED") else req
+                    }
+                    state.copy(
+                        requests = updated,
+                        filteredRequests = filterRequests(updated, state.selectedTab),
+                        errorMessage = null
+                    )
                 }
-                state.copy(
-                    requests = updated,
-                    filteredRequests = filterRequests(updated, state.selectedTab)
-                )
+                is NetworkResult.Error -> _uiState.update { it.copy(errorMessage = result.message) }
+                NetworkResult.Loading -> Unit
             }
         }
     }
 
     fun rejectRequest(requestId: String) {
         viewModelScope.launch {
-            excuseRepository.updateRequestStatus(requestId, "REJECTED")
-            _uiState.update { state ->
-                val updated = state.requests.map { req ->
-                    if (req.id == requestId) req.copy(status = "REJECTED") else req
+            when (val result = excuseRepository.updateRequestStatus(requestId, "REJECTED")) {
+                is NetworkResult.Success -> _uiState.update { state ->
+                    val updated = state.requests.map { req ->
+                        if (req.id == requestId) req.copy(status = "REJECTED") else req
+                    }
+                    state.copy(
+                        requests = updated,
+                        filteredRequests = filterRequests(updated, state.selectedTab),
+                        errorMessage = null
+                    )
                 }
-                state.copy(
-                    requests = updated,
-                    filteredRequests = filterRequests(updated, state.selectedTab)
-                )
+                is NetworkResult.Error -> _uiState.update { it.copy(errorMessage = result.message) }
+                NetworkResult.Loading -> Unit
             }
         }
     }

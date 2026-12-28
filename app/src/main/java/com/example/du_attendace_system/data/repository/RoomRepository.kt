@@ -24,12 +24,38 @@ class RoomRepository {
                     longitude = doc.getDouble("longitude"),
                     lengthMeters = doc.getDouble("lengthMeters"),
                     widthMeters = doc.getDouble("widthMeters"),
-                    bearingDegrees = doc.getDouble("bearingDegrees")
+                    bearingDegrees = doc.getDouble("bearingDegrees"),
+                    radiusMeters = (doc.getLong("radiusMeters") ?: 50L).toInt()
                 )
             }
         } catch (e: Exception) {
             Log.d(TAG, "Error reading rooms: ${e.localizedMessage}")
             emptyList()
+        }
+    }
+
+    suspend fun saveRoom(room: Room, courseId: String): Boolean = withContext(Dispatchers.IO) {
+        try {
+            val data = hashMapOf<String, Any>(
+                "name" to room.name,
+                "radiusMeters" to room.radiusMeters,
+                "courseId" to courseId,
+                "updatedAt" to com.google.firebase.firestore.FieldValue.serverTimestamp()
+            )
+            room.latitude?.let { data["latitude"] = it }
+            room.longitude?.let { data["longitude"] = it }
+            room.lengthMeters?.let { data["lengthMeters"] = it }
+            room.widthMeters?.let { data["widthMeters"] = it }
+            room.bearingDegrees?.let { data["bearingDegrees"] = it }
+            FirebaseFirestore.getInstance()
+                .collection("rooms")
+                .document(courseId)
+                .set(data, com.google.firebase.firestore.SetOptions.merge())
+                .await()
+            true
+        } catch (error: Exception) {
+            Log.d(TAG, "Error saving room geofence: ${error.localizedMessage}")
+            false
         }
     }
 }

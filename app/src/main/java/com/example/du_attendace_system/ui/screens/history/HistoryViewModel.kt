@@ -44,6 +44,7 @@ class HistoryViewModel : ViewModel() {
                 val firestore = FirebaseFirestore.getInstance()
                 // Use default get() so cached offline data works
                 val snapshot = firestore.collection("sessions")
+                    .whereEqualTo("teacherId", userId)
                     .orderBy("createdAt", Query.Direction.DESCENDING)
                     .get()
                     .await()

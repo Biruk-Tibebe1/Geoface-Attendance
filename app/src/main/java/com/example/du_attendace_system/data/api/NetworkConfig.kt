@@ -36,7 +36,7 @@ object NetworkConfig {
 
     private fun getOkHttpClient(): OkHttpClient {
         val loggingInterceptor = HttpLoggingInterceptor().apply {
-            level = HttpLoggingInterceptor.Level.BODY
+            level = HttpLoggingInterceptor.Level.NONE
         }
 
         val authInterceptor = Interceptor { chain ->
@@ -46,7 +46,7 @@ object NetworkConfig {
 
             authToken?.let { token ->
                 if (token.isNotBlank()) {
-                    requestBuilder.header("Authorization", if (token.startsWith("Bearer ")) token else "Bearer $token")
+                    requestBuilder.header("Authorization", if (token.startsWith("Bearer ")) token else "Bearer " + token)
                 }
             }
 
@@ -64,7 +64,7 @@ object NetworkConfig {
                             val retryRequest = chain.request().newBuilder()
                                 .header("Accept", "application/json")
                                 .header("User-Agent", "DU-Instructor-Android-App/1.0")
-                                .header("Authorization", if (newToken.startsWith("Bearer ")) newToken else "Bearer $newToken")
+                                .header("Authorization", if (newToken.startsWith("Bearer ")) newToken else "Bearer " + newToken)
                                 .build()
                             return@Interceptor chain.proceed(retryRequest)
                         }

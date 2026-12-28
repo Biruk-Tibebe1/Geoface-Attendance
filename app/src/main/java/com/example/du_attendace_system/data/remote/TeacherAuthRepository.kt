@@ -132,6 +132,7 @@ class TeacherAuthRepository {
                 college = doc.getString("college") ?: "",
                 department = doc.getString("department") ?: "",
                 employeeId = doc.getString("employeeId") ?: "",
+                approved = doc.getBoolean("approved") ?: false,
                 createdAt = doc.getTimestamp("createdAt")
             )
         }

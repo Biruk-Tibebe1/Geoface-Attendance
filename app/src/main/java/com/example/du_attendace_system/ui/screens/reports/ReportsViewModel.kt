@@ -41,6 +41,7 @@ data class ReportsUiState(
     val selectedCourseSummary: CourseAttendanceSummary? = null,
     val exportedReportText: String? = null,
     val exportedPdfFile: File? = null,
+    val exportedCsvFile: File? = null,
     val isExportModalVisible: Boolean = false,
     val exportFormat: String = "PDF",
     val isLoading: Boolean = false,
@@ -69,7 +70,11 @@ class ReportsViewModel : ViewModel() {
             try {
                 val firestore = FirebaseFirestore.getInstance()
                 // Use default get() so cached offline data works
-                val snapshot = firestore.collection("sessions").get().await()
+                val instructorSessions = firestore.collection("sessions")
+                    .whereEqualTo("teacherId", userId)
+                    .get()
+                    .await()
+                val snapshot = instructorSessions
                 val attendanceSnapshot = try {
                     firestore.collection("attendance").get().await().documents
                 } catch (e: Exception) {
@@ -126,7 +131,7 @@ class ReportsViewModel : ViewModel() {
                             )
                         }.sortedBy { it.studentName }
                     } else {
-                        generateSampleStudentReports(course.code, totalSessions)
+                        emptyList()
                     }
 
                     val warningCount = studentReports.count { it.attendancePercentage < 80.0 && totalSessions > 0 }
@@ -169,45 +174,27 @@ class ReportsViewModel : ViewModel() {
         _uiState.update { it.copy(selectedCourseSummary = null) }
     }
 
-    private fun generateSampleStudentReports(courseCode: String, totalSessions: Int): List<StudentAttendanceReport> {
-        val total = if (totalSessions > 0) totalSessions else 10
-        val sampleStudents = listOf(
-            Triple("DU-CS-101", "Abebe Bikila", (total * 0.95).toInt()),
-            Triple("DU-CS-102", "Kebede Michael", (total * 0.88).toInt()),
-            Triple("DU-CS-103", "Marta Worku", (total * 0.96).toInt()),
-            Triple("DU-CS-104", "Tadesse Gebre", (total * 0.76).toInt()),
-            Triple("DU-CS-105", "Zewditu Haile", (total * 0.90).toInt()),
-            Triple("DU-CS-106", "Bethlehem Tilahun", (total * 0.84).toInt()),
-            Triple("DU-CS-107", "Dawit Isaak", (total * 0.72).toInt()),
-            Triple("DU-CS-108", "Ermias Asghedom", (total * 0.98).toInt()),
-            Triple("DU-CS-109", "Fikre Selassie", (total * 0.82).toInt()),
-            Triple("DU-CS-110", "Genet Zewde", (total * 0.91).toInt())
-        )
-
-        return sampleStudents.map { (id, name, attended) ->
-            val pct = if (totalSessions > 0) (attended.toDouble() / totalSessions.toDouble()) * 100.0 else 0.0
-            val statusStr = if (pct < 80.0 && totalSessions > 0) "Warning (<80%)" else "Present"
-            StudentAttendanceReport(
-                studentId = id,
-                studentName = name,
-                attendedSessions = if (totalSessions > 0) attended else 0,
-                totalSessions = totalSessions,
-                attendancePercentage = pct,
-                status = if (totalSessions == 0) "No Sessions" else statusStr
-            )
-        }
-    }
 
     fun exportReport(context: Context, format: String = "PDF") {
         val instructor = UserSessionManager.getOrFallbackInstructor()
         val summaries = _uiState.value.reports
-        val pdfFile = ReportExporter.generatePdfFile(context, instructor.name, instructor.department, summaries)
         val exportedText = ReportExporter.generatePdfDocumentText(instructor.name, instructor.department, summaries)
+        val pdfFile = if (format.equals("PDF", ignoreCase = true)) {
+            ReportExporter.generatePdfFile(context, instructor.name, instructor.department, summaries)
+        } else null
+        val csvFile = if (format.equals("CSV", ignoreCase = true)) {
+            val csv = ReportExporter.generateCsvReport(instructor.name, instructor.department, summaries)
+            val outputDir = context.getExternalFilesDir(null) ?: context.filesDir
+            File(outputDir, "DU_Attendance_Report_${System.currentTimeMillis()}.csv").apply {
+                writeText(csv)
+            }
+        } else null
 
         _uiState.update {
             it.copy(
                 exportedReportText = exportedText,
                 exportedPdfFile = pdfFile,
+                exportedCsvFile = csvFile,
                 exportFormat = format,
                 isExportModalVisible = true
             )

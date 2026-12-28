@@ -54,6 +54,10 @@ fun GeofenceMapScreen(
     val zone = uiState.zoneConfig
     val context = LocalContext.current
 
+    LaunchedEffect(courseId) {
+        viewModel.initCourse(courseId)
+    }
+
     // Request Location Permissions & calculate actual device GPS distance
     val locationPermissionLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.RequestMultiplePermissions()
@@ -203,7 +207,11 @@ fun GeofenceMapScreen(
                 Spacer(modifier = Modifier.weight(1f))
 
                 Button(
-                    onClick = onNavigateBack,
+                    onClick = {
+                        viewModel.saveConfiguration { success ->
+                            if (success) onNavigateBack()
+                        }
+                    },
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(50.dp),

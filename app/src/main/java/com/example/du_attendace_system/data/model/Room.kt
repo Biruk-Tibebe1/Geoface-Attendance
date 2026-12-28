@@ -13,7 +13,8 @@ data class Room(
     val longitude: Double? = null,
     val lengthMeters: Double? = null,
     val widthMeters: Double? = null,
-    val bearingDegrees: Double? = null
+    val bearingDegrees: Double? = null,
+    val radiusMeters: Int = 50
 ) {
     val isUsable: Boolean
         get() = latitude != null && longitude != null &&

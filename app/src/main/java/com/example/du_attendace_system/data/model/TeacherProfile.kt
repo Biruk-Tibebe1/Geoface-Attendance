@@ -14,6 +14,7 @@ data class TeacherProfile(
     val college: String = "",
     val department: String = "",
     val employeeId: String = "",
+    val approved: Boolean = false,
     val createdAt: Timestamp? = null
 )
 

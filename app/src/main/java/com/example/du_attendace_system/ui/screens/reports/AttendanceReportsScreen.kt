@@ -67,12 +67,25 @@ fun AttendanceReportsScreen(
     if (uiState.isExportModalVisible && uiState.exportedReportText != null) {
         AlertDialog(
             onDismissRequest = viewModel::closeExportModal,
-            title = { Text("PDF Attendance Report Generated") },
+            title = {
+                Text(
+                    if (uiState.exportFormat == "CSV") "CSV Attendance Report Generated"
+                    else "PDF Attendance Report Generated"
+                )
+            },
             text = {
                 Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
                     if (uiState.exportedPdfFile != null) {
                         Text(
                             text = "PDF File Saved: ${uiState.exportedPdfFile!!.name}",
+                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                    }
+                    if (uiState.exportedCsvFile != null) {
+                        Text(
+                            text = "CSV File Saved: ${uiState.exportedCsvFile!!.name}",
                             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
                             color = MaterialTheme.colorScheme.primary
                         )
@@ -284,6 +297,18 @@ fun AttendanceReportsScreen(
                         Icon(Icons.Default.Download, contentDescription = null)
                         Spacer(modifier = Modifier.width(6.dp))
                         Text("Export PDF")
+                    }
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Button(
+                        onClick = { viewModel.exportReport(context, "CSV") },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(50.dp),
+                        shape = RoundedCornerShape(12.dp)
+                    ) {
+                        Icon(Icons.Default.Download, contentDescription = null)
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("Export CSV")
                     }
                 }
             }
