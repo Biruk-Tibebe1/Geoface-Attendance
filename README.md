@@ -41,7 +41,7 @@ The application is styled using **Dilla University's official emblem brand color
 8. **Live Attendance Monitor (`AttendanceSessionScreen.kt`):** Countdown timer (`MM:SS`), live student ticker, Pause/Resume, backup QR code modal, and manual override modal.
 9. **Attendance History (`AttendanceHistoryScreen.kt`):** Historical log of past conducted sessions.
 10. **Attendance Reports (`AttendanceReportsScreen.kt`):** Analytics summaries, <80% attendance warning flags, and PDF/CSV report exporter.
-11. **Profile & Settings (`ProfileSettingsScreen.kt`):** Faculty ID credentials, push notification toggle, API Base URL switcher, and Sign Out.
+11. **Profile & Settings (`ProfileSettingsScreen.kt`):** Faculty ID credentials, push notification toggle, and Sign Out.
 12. **Instructor Timetable (`TimetableScreen.kt`):** Weekly class schedule categorized by day and Lecture vs Laboratory types.
 
 ---
@@ -52,6 +52,7 @@ The application is styled using **Dilla University's official emblem brand color
 2. Run `:app` on an Android Emulator or connected physical device (API 24+).
 3. **Firebase Configuration:** The app uses live config `app/google-services.json` for Firebase project `geoattend-du`.
 4. **Backend Configuration:** Use the Firebase project declared in `app/google-services.json`. Firestore rules must authorize the `users`, `courses`, `sessions`, `attendance`, `rooms`, `excuse_requests`, and `threads` collections for the intended instructor/student roles.
+5. **Optional REST API:** The debug build defaults to `http://10.0.2.2:8080/api/v1/` for a local emulator-hosted development server. Cleartext is allowed only for that host in the debug variant. Release builds have no REST URL unless the real backend URL is supplied as an HTTPS Gradle property, for example `-PgeofaceApiBaseUrl=https://<your-https-api-host>/<api-path>/`. Do not put credentials in the URL. Invalid or missing URLs leave the optional REST client unavailable; Firebase-backed functionality does not depend on it. The repository does not provide or assume a production REST hostname.
 
 ---
 

@@ -22,6 +22,7 @@ data class DashboardUiState(
     val isBackendConnected: Boolean? = null,
     val healthCheckMessage: String? = null,
     val currentBaseUrl: String = NetworkConfig.baseUrl,
+    val apiConfigurationError: String? = null,
     val isConfigDialogVisible: Boolean = false,
     val isLoading: Boolean = false
 )
@@ -76,7 +77,7 @@ class DashboardViewModel(
                     _uiState.update {
                         it.copy(
                             isBackendConnected = true,
-                            healthCheckMessage = "Backend Connected: ${healthResult.data.message}"
+                            healthCheckMessage = "Firebase connected: ${healthResult.data.message}"
                         )
                     }
                 }
@@ -84,7 +85,7 @@ class DashboardViewModel(
                     _uiState.update {
                         it.copy(
                             isBackendConnected = false,
-                            healthCheckMessage = "Backend Offline (${healthResult.message})"
+                            healthCheckMessage = "Firebase unavailable (${healthResult.message})"
                         )
                     }
                 }
@@ -102,14 +103,15 @@ class DashboardViewModel(
     }
 
     fun updateBaseUrl(newUrl: String) {
-        NetworkConfig.updateBaseUrl(newUrl)
+        val updated = NetworkConfig.updateBaseUrl(newUrl)
         _uiState.update {
             it.copy(
                 currentBaseUrl = NetworkConfig.baseUrl,
-                isConfigDialogVisible = false
+                apiConfigurationError = if (updated) null else
+                    "Use an HTTPS API URL, or the emulator HTTP URL in debug builds.",
+                isConfigDialogVisible = !updated
             )
         }
-        checkBackendHealth()
     }
 
     fun logout() {
